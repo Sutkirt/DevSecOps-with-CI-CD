@@ -1,0 +1,57 @@
+pipeline {
+    agent any
+
+    environment {
+        SONAR_HOME = tool "Sonar"
+    }
+
+    stages {
+
+        stage("Clone Code From Github") {
+            steps {
+                git url: "https://github.com/Sutkirt/wanderlust.git", branch: "devops"
+            }
+        }
+
+        stage("SonarQube Analysis") {
+            steps {
+                withSonarQubeEnv("Sonar") {
+                    sh """
+                        $SONAR_HOME/bin/sonar-scanner \
+                        -Dsonar.projectName=wanderlust \
+                        -Dsonar.projectKey=wanderlust-devops \
+                        -Dsonar.projectVersion=1.0 \
+                        -Dsonar.sources=.
+                    """
+                }
+            }
+        }
+
+        stage("OWASP Dependency Check") {
+            steps {
+                dependencyCheck additionalArguments: '--scan ./', odcInstallation: 'dc'
+                dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
+            }
+        }
+
+        stage("Sonar Quality Gate") {
+            steps {
+                timeout(time: 2, unit: "MINUTES") {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage("Trivy File System Scan") {
+            steps {
+                sh "trivy fs --exit-code 1 --severity HIGH,CRITICAL ."
+            }
+        }
+
+        stage("Deploy using Docker Compose") {
+            steps {
+                sh "docker compose up -d"
+            }
+        }
+    }
+}

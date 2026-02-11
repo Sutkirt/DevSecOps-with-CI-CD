@@ -1,0 +1,67 @@
+# To Install Docker & Docker-Compose
+
+
+sudo apt-get update                   # to update server
+sudo apt-get install docker.io -y     # used to install docker
+sudo apt-get install docker-compose-y # used to install docker-compose
+sudo usermod -aG docker $USER         # used to add docker group in server
+sudo newgrp docker                    # used to refresh docker group
+
+
+# To Install Java & Jenkins
+sudo apt update                       # used to update server
+sudo apt install -y openjdk-17-jdk    # used to install java 
+java -version                         # used to check version
+
+
+# To Install Jenkins 
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+  https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key       # used to install public key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
+  https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+  /etc/apt/sources.list.d/jenkins.list > /dev/null               # used to install keypath
+sudo apt update                                                  # used to update server
+sudo apt install jenkins                                         # used to install jenkins
+sudo systemctl start jenkins                                     # used to start jenkins
+sudo systemctl enable jenkins                                    # used to enable jenkins
+sudo systemctl status jenkins                                    # used to see status
+
+
+# To Install Sonarqube 
+docker run -itd --name sonarqube-server -p 9000:9000 sonarqube:lts-community # used to install
+
+
+# To Install Trivy
+sudo apt upgrade -y    # used to update server
+sudo apt install wget apt-transport-https gnupg lsb-release -y #used to Install required packs
+wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+# used to Add Trivy GPG Key
+echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list  # used to Add Trivy Repository
+sudo apt update  # used to update server again
+sudo apt install trivy -y  # used to install trivy 
+trivy --version  # used to version
+
+
+# To Install OWASP
+docker pull ghcr.io/zaproxy/zaproxy:stable  # used to Pull Correct Image
+docker run -d \
+  -p 8090:8080 \
+  --name owasp-zap \
+  ghcr.io/zaproxy/zaproxy:stable \
+  zap.sh -daemon -host 0.0.0.0 -port 8080   # used to Run OWASP ZAP on 8090
+
+
+# To Add Jenkins in server
+sudo usermod -aG docker jenkins # used to add jenkins in group
+sudo systemctl restart docker   # used to restart docker
+sudo systemctl restart jenkins  #  used to restart jenkins
+docker ps -a   # used to check sonarqube is running 
+docker start >container_id<     # used to start sonar
+
+
+# Add this Ports in Ec2 Instance inbound rule 
+8080  # for Jenkins
+9000  # for Sonarqube
+5173  # for Wanderlust
+
+
